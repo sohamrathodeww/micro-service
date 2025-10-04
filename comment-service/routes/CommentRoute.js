@@ -3,10 +3,10 @@ const commentController = require('../controllers/commentController');
 
 const router = express.Router();
 
-// Public routes
-router.get('/', commentController.getPostComments);
+// Get routes
+router.get('/post/:postId', commentController.getPostComments);
 router.get('/user/:userId', commentController.getUserComments);
-router.get('/:id', commentController.getPostById);
+router.get('/:id', commentController.getCommentById);
 
 // CRUD routes
 router.post('/', commentController.createComment);

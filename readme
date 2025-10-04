@@ -1,0 +1,28 @@
+# Blog Microservices Project
+
+A complete blog application built with microservices architecture using Node.js, Express, MySQL, and Sequelize.
+
+## Architecture
+
+## Features
+
+- ✅ User registration and authentication
+- ✅ Create, read, update, delete blog posts
+- ✅ Comments with nested replies
+- ✅ Cross-service communication
+- ✅ Database per service pattern
+- ✅ API Gateway with rate limiting
+- ✅ Health checks for all services
+
+## Prerequisites
+
+- Node.js (v14 or higher)
+- MySQL (v5.7 or higher)
+- npm or yarn
+
+## Quick Setup
+
+### Linux/Mac:
+```bash
+chmod +x setup.sh
+./setup.sh

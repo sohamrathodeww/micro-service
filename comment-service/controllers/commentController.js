@@ -301,6 +301,71 @@ class CommentController {
     }
   }
 
+  // Get comment by ID
+  async getCommentById(req, res) {
+    try {
+      const { id } = req.params;
+
+      const comment = await Comment.findOne({
+        where: { id, is_deleted: false, is_approved: true },
+        include: [
+          {
+            model: Comment,
+            as: 'replies',
+            where: { is_approved: true, is_deleted: false },
+            required: false,
+            order: [['created_at', 'ASC']]
+          }
+        ]
+      });
+
+      if (!comment) {
+        return res.status(404).json({
+          success: false,
+          message: 'Comment not found'
+        });
+      }
+
+      // Get author information
+      const authorData = await httpClient.getUser(comment.user_id);
+      const commentWithAuthor = {
+        ...comment.toJSON(),
+        author: authorData.user || {
+          id: comment.user_id,
+          full_name: 'Unknown Author',
+          username: 'unknown'
+        }
+      };
+
+      // Get authors for replies
+      if (commentWithAuthor.replies && commentWithAuthor.replies.length > 0) {
+        commentWithAuthor.replies = await Promise.all(
+          commentWithAuthor.replies.map(async (reply) => {
+            const replyAuthorData = await httpClient.getUser(reply.user_id);
+            return {
+              ...reply,
+              author: replyAuthorData.user || {
+                id: reply.user_id,
+                full_name: 'Unknown Author',
+                username: 'unknown'
+              }
+            };
+          })
+        );
+      }
+
+      res.json({
+        success: true,
+        data: { comment: commentWithAuthor }
+      });
+    } catch (error) {
+      console.error('Get comment by ID error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to fetch comment'
+      });
+    }
+  }
 }
 
-module.exports = new commentController();
+module.exports = new CommentController();
